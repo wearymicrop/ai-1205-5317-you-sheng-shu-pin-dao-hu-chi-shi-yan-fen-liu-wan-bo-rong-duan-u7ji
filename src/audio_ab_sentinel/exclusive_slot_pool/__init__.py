@@ -6,6 +6,8 @@ from .contracts import (
     SlotAllocationError,
     SlotPoolSnapshot,
     SlotRange,
+    SlotReclaimAudit,
+    SlotReclaimRequest,
     SlotRuleCycleError,
 )
 from .service import ExclusiveSlotService
@@ -15,5 +17,7 @@ __all__ = [
     "SlotAllocationError",
     "SlotPoolSnapshot",
     "SlotRange",
+    "SlotReclaimAudit",
+    "SlotReclaimRequest",
     "SlotRuleCycleError",
 ]

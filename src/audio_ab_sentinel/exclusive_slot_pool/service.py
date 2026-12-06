@@ -5,10 +5,16 @@ from __future__ import annotations
 from audio_ab_sentinel.ab_policy_versioner.contracts import LayerPolicyVersion
 from audio_ab_sentinel.core import SentinelSqliteStore
 
-from .contracts import SlotPoolSnapshot, SlotRange
+from .contracts import (
+    SlotPoolSnapshot,
+    SlotRange,
+    SlotReclaimAudit,
+    SlotReclaimRequest,
+)
 from .slot_allocator import (
     ExclusiveSlotAllocator,
     hamilton_allocate_counts,
+    reclaim_slots_in_place,
     validate_policy_dag,
     verify_disjoint_bitmap,
 )
@@ -22,6 +28,22 @@ class ExclusiveSlotService:
 
     def allocate_snapshot(self, policy: LayerPolicyVersion, *, now_ms: int | None = None) -> SlotPoolSnapshot:
         return self._allocator.allocate_for_policy(policy, now_ms=now_ms)
+
+    def reclaim_snapshot(
+        self,
+        previous_snapshot: SlotPoolSnapshot,
+        updated_policy: LayerPolicyVersion,
+        request: SlotReclaimRequest,
+        *,
+        now_ms: int | None = None,
+    ) -> tuple[SlotPoolSnapshot, SlotReclaimAudit]:
+        """In-place reclaim tripped segments to control, pinning all healthy experiment intervals."""
+        return self._allocator.reclaim_for_policy(
+            previous_snapshot,
+            updated_policy,
+            request,
+            now_ms=now_ms,
+        )
 
     def verify_snapshot_disjoint(self, snapshot: SlotPoolSnapshot) -> tuple[bool, int]:
         return verify_disjoint_bitmap(snapshot.ranges, snapshot.total_slots)
@@ -37,3 +59,11 @@ class ExclusiveSlotService:
     @staticmethod
     def verify_custom_ranges(ranges: tuple[SlotRange, ...], total_slots: int) -> tuple[bool, int]:
         return verify_disjoint_bitmap(ranges, total_slots)
+
+    @staticmethod
+    def reclaim_in_place(
+        previous_snapshot: SlotPoolSnapshot,
+        updated_policy: LayerPolicyVersion,
+        request: SlotReclaimRequest,
+    ) -> tuple[SlotPoolSnapshot, SlotReclaimAudit]:
+        return reclaim_slots_in_place(previous_snapshot, updated_policy, request)

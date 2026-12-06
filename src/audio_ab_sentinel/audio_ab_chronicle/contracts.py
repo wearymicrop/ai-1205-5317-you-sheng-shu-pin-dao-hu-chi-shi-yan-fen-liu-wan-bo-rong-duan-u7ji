@@ -22,6 +22,9 @@ class ChronicleReceipt:
     tripped_experiments: tuple[str, ...]
     breaker_state: str
     snapshot_payload: dict[str, Any] = field(default_factory=dict)
+    cross_bucket_streams_detected: int = 0
+    healthy_listeners_rebucketed: bool = False
+    reclaimed_slot_total: int = 0
 
 
 @dataclass(frozen=True)

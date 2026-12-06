@@ -8,12 +8,12 @@
 
 - `src/audio_ab_sentinel/core/sentinel_sqlite.py`: SQLite WAL 持久化存储、乐观锁 CAS 更新、槽位快照缓存与熔断凭证流水表。
 - `src/audio_ab_sentinel/ab_policy_versioner/`: 互斥槽位策略版本注册、半开 UTC 生效窗冲突检测与 CAS 激活传播（M1）。
-- `src/audio_ab_sentinel/exclusive_slot_pool/`: Hamilton 最大余额法槽位取整、位图零重叠校验与策略摘要缓存失效（M2）。
+- `src/audio_ab_sentinel/exclusive_slot_pool/`: Hamilton 最大余额法槽位取整、位图零重叠校验、熔断原地段接管回收与策略摘要缓存失效（M2）。
 - `src/audio_ab_sentinel/listener_salt_router/`: 加盐 BLAKE2b 确定性分流与样本比例失衡 (SRM) 监测（M3）。
 - `src/audio_ab_sentinel/cuped_variance_est/`: 单趟 Welford 协方差估计与严格曝光前协变量因果门控（M4）。
 - `src/audio_ab_sentinel/skip_drop_guardrail/`: LogSumExp 序贯 SPRT 跳过率飙升、完播滑坡与投诉率护栏（M5）。
-- `src/audio_ab_sentinel/stop_loss_breaker/`: 止损熔断状态机与原子化流量回切控制基线（M6）。
-- `src/audio_ab_sentinel/audio_ab_chronicle/`: 全链路治理编排、槽位守恒核验与 WAL 凭证回放（M7）。
+- `src/audio_ab_sentinel/stop_loss_breaker/`: 止损熔断状态机、原子化原地槽位回收（健康听众不换桶）与熔断前后分流对账（M6）。
+- `src/audio_ab_sentinel/audio_ab_chronicle/`: 全链路治理编排、槽位守恒核验、跨桶串流审计与 WAL 凭证回放（M7）。
 
 ## 快速运行（Python 3.11 纯标准库）
 

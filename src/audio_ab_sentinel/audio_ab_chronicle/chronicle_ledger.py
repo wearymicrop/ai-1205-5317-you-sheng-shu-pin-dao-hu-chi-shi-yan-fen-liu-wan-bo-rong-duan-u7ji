@@ -69,10 +69,16 @@ class ChronicleLedger:
             policy=policy,
             snapshot=snapshot,
             guardrail_batch=guardrail_batch,
+            listener_requests=listener_requests,
             now_ms=now_ms,
         )
         final_disjoint, final_allocated = self._slot_svc.verify_snapshot_disjoint(final_snapshot)
 
+        reconciliation_payload = (
+            asdict(breaker_report.reconciliation)
+            if breaker_report.reconciliation is not None
+            else None
+        )
         payload = {
             "chronicle_id": chronicle_id,
             "policy_id": final_policy.policy_id,
@@ -82,6 +88,7 @@ class ChronicleLedger:
             "cuped_report": asdict(cuped_report),
             "guardrail_batch": asdict(guardrail_batch),
             "breaker_report": asdict(breaker_report),
+            "traffic_reconciliation": reconciliation_payload,
             "final_ranges": [asdict(r) for r in final_snapshot.ranges],
         }
         overlap_detected = not (disjoint_ok and final_disjoint)
@@ -108,6 +115,7 @@ class ChronicleLedger:
             },
             now_ms=now_ms,
         )
+        reconciliation = breaker_report.reconciliation
         return ChronicleReceipt(
             chronicle_id=chronicle_id,
             policy_id=final_policy.policy_id,
@@ -121,6 +129,13 @@ class ChronicleLedger:
             tripped_experiments=tuple(c.experiment_id for c in breaker_report.tripped_credentials),
             breaker_state=breaker_report.breaker_state.value,
             snapshot_payload=payload,
+            cross_bucket_streams_detected=(
+                len(reconciliation.cross_bucket_streams) if reconciliation is not None else 0
+            ),
+            healthy_listeners_rebucketed=(
+                reconciliation.healthy_listeners_rebucketed if reconciliation is not None else False
+            ),
+            reclaimed_slot_total=breaker_report.reclaimed_slot_total,
         )
 
     def audit_chronicle(self, chronicle_id: str, policy: LayerPolicyVersion) -> SlotConservationAudit:

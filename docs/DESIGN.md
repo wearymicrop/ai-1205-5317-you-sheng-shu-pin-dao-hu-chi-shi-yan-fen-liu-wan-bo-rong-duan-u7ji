@@ -36,11 +36,15 @@
 | 时序防穿越与折外隔离 | 实验后采集的协变量混入 CUPED 调整，引发因果穿越；直觉处理易导致：使用 `covariate_ts_ms >= exposure_ts_ms` 的样本扭曲处理效应 | `estimate_cuped_with_causal_fence` 拦截曝光后协变量并仅基于洁净基线拟合 `theta` | `src/audio_ab_sentinel/cuped_variance_est/cuped_estimator.py:89` | `tests/test_cuped_variance_est.py::TestCupedVarianceEst::test_post_exposure_covariate_leakage_blocked` |
 | 空集与零正样本安全评测 | 冷启动或刚上线实验桶曝光量为 0 时计算跳过率/投诉率；直觉处理易导致：直接 `skips / exposures` 触发 `ZeroDivisionError` | 显式识别 `exposures <= 0` 返回 `EMPTY_EXPOSURE_BUCKET` / `INSUFFICIENT_CONTROL_SAMPLE` | `src/audio_ab_sentinel/skip_drop_guardrail/sprt_monitor.py:64` | `tests/test_skip_drop_guardrail.py::TestSkipDropGuardrail::test_empty_exposure_bucket_returns_status_without_zero_division` |
 | 版本与参数变更缓存自动失效 | 策略依赖图存在环或熔断回切后路由继续命中旧槽位快照缓存；直觉处理易导致：规则拓扑成环死循环，或熔断后旧槽位缓存仍把流量导给故障实验 | DFS DAG 环检测 + 绑定 `policy_digest` 的快照键并在 CAS 变更时强制清理 | `src/audio_ab_sentinel/exclusive_slot_pool/slot_allocator.py:19` | `tests/test_exclusive_slot_pool.py::TestExclusiveSlotPool::test_policy_change_invalidates_slot_cache_snapshot` |
+| 熔断回收导致健康听众静默换桶 | 熔断后若按 Hamilton 重排整池，被熔断实验排在排序前列时，后续健康实验区间整体平移，确定性哈希槽位改挂其他实验，听众在无感知下跨桶 | 原地段接管：熔断区间原地转交对照、健康区间逐槽位钉住，相邻同归属区间仅做合并不移动，配合 `SlotReclaimInvariantError` 钉扎校验 | `src/audio_ab_sentinel/exclusive_slot_pool/slot_allocator.py:115` | `tests/test_slot_reclaim_reconciliation.py::TestTrafficReconciliation::test_healthy_listeners_never_silently_rebucketed_any_trip_position` |
+| 熔断前后分流异常跨桶串流漏检 | 回收刷新后若路由表错位，健康实验听众被静默重分配却无审计痕迹 | 同一监听者队列在熔断前后快照上重路由，逐条比对产出 `TrafficReconciliationReport`，任何非预期跨桶流转登记为 `CrossBucketStream` | `src/audio_ab_sentinel/stop_loss_breaker/reconciliation.py:18` | `tests/test_slot_reclaim_reconciliation.py::TestTrafficReconciliation::test_reconciliation_detects_injected_healthy_cross_bucket_stream` |
 
 ## 4. 核心不变式与一致性约束
 
 - 槽位零重叠守恒：任意生效策略的 `SlotPoolSnapshot` 经显式字节位图验证，区间 $[start_i, end_i)$ 互不相交且总覆盖严格等于 `total_slots`。
 - 熔断原子性：触发 `stop_loss_breaker` 时，违例实验权重置零并归还 `control_experiment_id`，锁版本单调递增且旧快照缓存立即失效。
+- 熔断原地回收不换桶（INV-09）：熔断后采用原地段接管而非整池 Hamilton 重排。健康（非熔断、非对照）实验的槽位区间逐槽位钉住（pin），确定性加盐路由下健康听众刷新前后分桶严格一致；仅熔断桶的原区间整体转交对照。相邻同归属区间可合并降碎片，但不得移动健康区间。回收后池容量守恒（不新增/删除槽位）、位图无空洞零重叠、每槽位单一归属，并由 `SlotReclaimInvariantError` 在违反时快速失败。
+- 熔断前后分流对账（INV-10）：`TrafficReconciliationReport` 在熔断前后两个快照上对同一监听者队列重路由，区分未变分配、熔断→对照的预期回收流，以及任何健康桶异常跨桶串流（`CrossBucketStream` / `HEALTHY_CROSS_BUCKET_STREAM_DETECTED`），对账结果随治理编年史快照与 WAL 过渡日志落盘。
 
 ## 5. 运行边界与非目标范围
 

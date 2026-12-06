@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 class SlotAllocationError(ValueError):
@@ -28,6 +28,34 @@ class SlotRange:
 
     def contains(self, slot_id: int) -> bool:
         return self.start_slot <= slot_id < self.end_slot
+
+
+@dataclass(frozen=True)
+class SlotReclaimRequest:
+    """In-place reclamation order moving tripped experiment segments to the control bucket."""
+
+    policy_id: str
+    tripped_experiment_ids: tuple[str, ...]
+    control_experiment_id: str
+
+
+@dataclass(frozen=True)
+class SlotReclaimAudit:
+    """Verifiable accounting of an in-place slot reclamation, before vs. after a breaker trip."""
+
+    policy_id: str
+    control_experiment_id: str
+    tripped_experiment_ids: tuple[str, ...]
+    reclaimed_slot_total: int
+    before_slot_counts: dict[str, int]
+    after_slot_counts: dict[str, int]
+    # Every reclaimed segment is recorded with its exact interval and new owner (control).
+    reclaimed_segments: tuple[SlotRange, ...] = field(default_factory=tuple)
+    # Healthy (non-tripped, non-control) experiments keep their exact pre-trip intervals.
+    healthy_experiments_pinned: tuple[str, ...] = field(default_factory=tuple)
+    no_new_slots_created: bool = True
+    disjoint_verified: bool = False
+    fully_covered: bool = False
 
 
 @dataclass(frozen=True)
