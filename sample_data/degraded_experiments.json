@@ -1,0 +1,19 @@
+{
+  "chronicle_id": "audio-chr-degraded-01",
+  "now_ms": 1796477200000,
+  "listener_ids": [
+    "L-2001", "L-2002", "L-2003", "L-2004", "L-2005", "L-2006"
+  ],
+  "metric_samples": [
+    {"listener_id": "L-2001", "experiment_id": "exp_control_baseline", "exposure_ts_ms": 1796476000000, "covariate_ts_ms": 1796473000000, "pre_completion_rate": 0.65, "post_completion_rate": 0.67, "skipped_early": false, "complained": false},
+    {"listener_id": "L-2002", "experiment_id": "exp_control_baseline", "exposure_ts_ms": 1796476010000, "covariate_ts_ms": 1796473010000, "pre_completion_rate": 0.80, "post_completion_rate": 0.81, "skipped_early": false, "complained": false},
+    {"listener_id": "L-2003", "experiment_id": "exp_cliffhanger_rerank", "exposure_ts_ms": 1796476020000, "covariate_ts_ms": 1796473020000, "pre_completion_rate": 0.66, "post_completion_rate": 0.49, "skipped_early": true, "complained": true},
+    {"listener_id": "L-2004", "experiment_id": "exp_cliffhanger_rerank", "exposure_ts_ms": 1796476030000, "covariate_ts_ms": 1796473030000, "pre_completion_rate": 0.75, "post_completion_rate": 0.56, "skipped_early": true, "complained": false},
+    {"listener_id": "L-2005", "experiment_id": "exp_cliffhanger_rerank", "exposure_ts_ms": 1796476040000, "covariate_ts_ms": 1796476500000, "pre_completion_rate": 0.99, "post_completion_rate": 0.99, "skipped_early": false, "complained": false}
+  ],
+  "bucket_counts": [
+    {"experiment_id": "exp_control_baseline", "exposures": 2000, "early_skips": 220, "complaints": 4},
+    {"experiment_id": "exp_cliffhanger_rerank", "exposures": 1000, "early_skips": 260, "complaints": 16},
+    {"experiment_id": "exp_narrator_warmstart", "exposures": 0, "early_skips": 0, "complaints": 0}
+  ]
+}

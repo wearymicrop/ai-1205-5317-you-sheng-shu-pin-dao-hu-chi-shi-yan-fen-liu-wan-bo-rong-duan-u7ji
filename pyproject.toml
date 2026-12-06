@@ -1,0 +1,14 @@
+[build-system]
+requires = []
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "audio-ab-sentinel"
+version = "0.1.0"
+description = "Mutually exclusive audiobook channel A/B traffic slot allocator, CUPED estimator, and sequential stop-loss circuit breaker."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+audio-sentinel = "audio_ab_sentinel.cli:main"

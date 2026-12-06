@@ -1,0 +1,11 @@
+{
+  "policy_id": "audio-ab-policy-v2",
+  "total_slots": 10000,
+  "effective_from_ms": 1796556400000,
+  "effective_to_ms": 1796642800000,
+  "allocations": [
+    {"experiment_id": "exp_control_baseline", "weight": 0.3333, "is_control": true},
+    {"experiment_id": "exp_cliffhanger_rerank", "weight": 0.3333, "is_control": false},
+    {"experiment_id": "exp_narrator_warmstart", "weight": 0.3334, "is_control": false}
+  ]
+}

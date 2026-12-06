@@ -1,0 +1,20 @@
+{
+  "schema_tag": "audio-ab-v1.8",
+  "channel_domain": "audiobook_main_feed",
+  "total_slots": 10000,
+  "domain_salt": "audiobook-exclusive-2026q4",
+  "srm_alpha": 0.001,
+  "guardrail_thresholds": {
+    "max_skip_rate_lift": 0.035,
+    "min_completion_delta": -0.025,
+    "max_complaint_rate": 0.008,
+    "sprt_upper_log_odds": 3.66356,
+    "sprt_lower_log_odds": -2.94444,
+    "min_exposures_for_decision": 50
+  },
+  "default_allocations": [
+    {"experiment_id": "exp_control_baseline", "weight": 0.50, "is_control": true},
+    {"experiment_id": "exp_cliffhanger_rerank", "weight": 0.25, "is_control": false},
+    {"experiment_id": "exp_narrator_warmstart", "weight": 0.25, "is_control": false}
+  ]
+}

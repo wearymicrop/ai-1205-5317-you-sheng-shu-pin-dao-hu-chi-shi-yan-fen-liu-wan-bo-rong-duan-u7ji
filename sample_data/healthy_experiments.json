@@ -1,0 +1,22 @@
+{
+  "chronicle_id": "audio-chr-healthy-01",
+  "now_ms": 1796473600000,
+  "listener_ids": [
+    "L-1001", "L-1002", "L-1003", "L-1004", "L-1005", "L-1006",
+    "L-1007", "L-1008", "L-1009", "L-1010", "L-1011", "L-1012"
+  ],
+  "metric_samples": [
+    {"listener_id": "L-1001", "experiment_id": "exp_control_baseline", "exposure_ts_ms": 1796473000000, "covariate_ts_ms": 1796470000000, "pre_completion_rate": 0.62, "post_completion_rate": 0.64, "skipped_early": false, "complained": false},
+    {"listener_id": "L-1002", "experiment_id": "exp_control_baseline", "exposure_ts_ms": 1796473010000, "covariate_ts_ms": 1796470010000, "pre_completion_rate": 0.78, "post_completion_rate": 0.79, "skipped_early": false, "complained": false},
+    {"listener_id": "L-1003", "experiment_id": "exp_control_baseline", "exposure_ts_ms": 1796473020000, "covariate_ts_ms": 1796470020000, "pre_completion_rate": 0.45, "post_completion_rate": 0.48, "skipped_early": true, "complained": false},
+    {"listener_id": "L-1004", "experiment_id": "exp_cliffhanger_rerank", "exposure_ts_ms": 1796473030000, "covariate_ts_ms": 1796470030000, "pre_completion_rate": 0.60, "post_completion_rate": 0.65, "skipped_early": false, "complained": false},
+    {"listener_id": "L-1005", "experiment_id": "exp_cliffhanger_rerank", "exposure_ts_ms": 1796473040000, "covariate_ts_ms": 1796470040000, "pre_completion_rate": 0.74, "post_completion_rate": 0.78, "skipped_early": false, "complained": false},
+    {"listener_id": "L-1006", "experiment_id": "exp_narrator_warmstart", "exposure_ts_ms": 1796473050000, "covariate_ts_ms": 1796470050000, "pre_completion_rate": 0.58, "post_completion_rate": 0.61, "skipped_early": false, "complained": false},
+    {"listener_id": "L-1007", "experiment_id": "exp_narrator_warmstart", "exposure_ts_ms": 1796473060000, "covariate_ts_ms": 1796470060000, "pre_completion_rate": 0.70, "post_completion_rate": 0.73, "skipped_early": false, "complained": false}
+  ],
+  "bucket_counts": [
+    {"experiment_id": "exp_control_baseline", "exposures": 2000, "early_skips": 240, "complaints": 4},
+    {"experiment_id": "exp_cliffhanger_rerank", "exposures": 1000, "early_skips": 115, "complaints": 2},
+    {"experiment_id": "exp_narrator_warmstart", "exposures": 1000, "early_skips": 122, "complaints": 2}
+  ]
+}
